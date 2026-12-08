@@ -72,6 +72,7 @@ run the default `python -m pytest` after installing the `test` extra.
   modifying the core package.
 - [Leaderboard submission policy](leaderboard_submission_policy.md): rules for public leaderboard
   entries.
+- [Code of conduct](code_of_conduct.md): community standards and reporting procedures.
 
 ## Getting help
 

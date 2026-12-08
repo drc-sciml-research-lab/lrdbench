@@ -128,6 +128,7 @@ reviewers must still check that the prose matches the behavior and evidence.
 - [`docs/estimator_contract.md`](docs/estimator_contract.md) — formal contract every estimator must satisfy.
 - [`docs/third_party_estimators.md`](docs/third_party_estimators.md) — how to register estimators without modifying the core package.
 - [`docs/leaderboard_submission_policy.md`](docs/leaderboard_submission_policy.md) — rules for public leaderboard entries.
+- [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) — community standards and reporting procedures.
 
 ## Getting help
 

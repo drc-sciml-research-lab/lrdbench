@@ -111,6 +111,7 @@ nav:
           - Third-party workflow: third_party_estimators.md
       - Python API: reference/api.md
       - Contributing: contributing.md
+      - Code of conduct: code_of_conduct.md
       - Contributor checklist: contributor_checklist.md
       - Documentation maintenance: readthedocs.md
       - September documentation review: documentation_review.md

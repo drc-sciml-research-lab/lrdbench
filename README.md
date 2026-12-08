@@ -3,6 +3,10 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20937726.svg)](https://doi.org/10.5281/zenodo.20937726)
 [![PyPI](https://img.shields.io/pypi/v/lrdbench.svg)](https://pypi.org/project/lrdbench/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Tests](https://github.com/dave2k77/lrdbench/actions/workflows/tests.yml/badge.svg)](https://github.com/dave2k77/lrdbench/actions/workflows/tests.yml)
+[![Docs](https://github.com/dave2k77/lrdbench/actions/workflows/docs.yml/badge.svg)](https://github.com/dave2k77/lrdbench/actions/workflows/docs.yml)
+[![Package](https://github.com/dave2k77/lrdbench/actions/workflows/package.yml/badge.svg)](https://github.com/dave2k77/lrdbench/actions/workflows/package.yml)
+[![Documentation](https://readthedocs.org/projects/lrdbench/badge/?version=latest)](https://lrdbench.readthedocs.io/)
 
 **A reproducible benchmark framework for evaluating long-range dependence estimators on canonical, contaminated, and observational time series.**
 
@@ -10,18 +14,21 @@
 
 **Versioned documentation:** [lrdbench.readthedocs.io](https://lrdbench.readthedocs.io/) (Read the Docs).
 
-Release version: `2.1.0`. Releases are archived on Zenodo — cite the concept DOI
+Release version: `2.2.0`. Releases are archived on Zenodo — cite the concept DOI
 [`10.5281/zenodo.20937726`](https://doi.org/10.5281/zenodo.20937726) (it always resolves to the
 latest archived version) or use `CITATION.cff`.
 
-**Version 2.1:** `2.1.0` adds canonical seed policy 3, exact generator simulation defaults,
-mathematical/ML/evaluator remediations, portable JSON estimate caching (v4), output contract
-`1.2.0`, and refactored execution/reporting internals; the repository also retains the audited
-confirmation results and rebuilt manuscript sources merged in [PR #3](https://github.com/dave2k77/lrdbench/pull/3)
-(`2.0.0`). Review the [migration notes](docs/migration.md) before comparing results with earlier releases (`2.0.0` or `1.2.1`). Start with the
-[audited confirmation guide](docs/confirmation_benchmark.md) for the current experiment,
-reproduction paths and publication status. The full raw results archive still awaits
-public deposition; the software DOI does not identify that archive.
+**Version 2.2:** `2.2.0` adds exact `AR1` and `ARFIMA1d0` generators, sequential `compound`
+contamination (plus `basis` selection for `polynomial_trend`), `lrdbench.fgn_bootstrap`
+Durbin–Levinson unknown-mean fGn MLE utilities, and `ci_method: "asymptotic"` support for
+`ModifiedLocalWhittle` and `WaveletAbryVeitch`, building on `2.1.0` (canonical seed policy 3, exact
+generator simulation defaults, portable JSON estimate caching v4, and output contract `1.2.0`). The
+repository also retains the audited confirmation results and rebuilt manuscript sources merged in
+[PR #3](https://github.com/dave2k77/lrdbench/pull/3) (`2.0.0`). Review the
+[migration notes](docs/migration.md) before comparing results with earlier releases (`2.0.0` or
+`1.2.1`). Start with the [audited confirmation guide](docs/confirmation_benchmark.md) for the
+current experiment, reproduction paths and publication status. The full raw results archive still
+awaits public deposition; the software DOI does not identify that archive.
 
 `lrdbench` is a research-oriented benchmarking framework for studying the behaviour of long-range dependence (LRD) estimators across three distinct settings:
 
@@ -104,17 +111,20 @@ See [`RESEARCH_USAGE.md`](RESEARCH_USAGE.md) for the full policy.
   - stability leaderboards
 
 ### Supported data sources
-- implemented synthetic generators:
-  - fGn
-  - fBm
-  - ARFIMA(0,d,0)
-  - MRW
-  - fOU
-  - `nonstationary_lrd` (LRD under controlled nonstationarity)
+- 9 built-in synthetic generators:
+  - `fGn`
+  - `fBm`
+  - `ARFIMA` (ARFIMA(0,d,0))
+  - `ARFIMA1d0` (exact stationary mixed ARFIMA(1,d,0))
+  - `AR1` (exact stationary Gaussian AR(1) short-memory null)
+  - `MRW`
+  - `fOU`
+  - `NonstationaryLRD` (LRD under controlled nonstationarity)
   - `multi_timescale` (short-memory superposition of AR(1) timescales; an apparent-LRD null)
-- contaminated synthetic pipelines
-- custom CSV datasets
-- future observational/API-based datasets
+- 7 built-in contamination operators (`polynomial_trend`, `outliers`, `level_shift`,
+  `constant_offset`, `step_change`, `heavy_tail_noise`, and sequential `compound`) plus 5
+  preprocessing/correction operators
+- custom CSV and inline-table datasets
 
 ### Reporting
 - HTML reports
@@ -229,3 +239,29 @@ python examples/data_driven_baseline_benchmark.py
 Data-driven estimators are trained from the manifest-declared `ml_training` block and should be
 interpreted relative to that synthetic training distribution. See
 [`docs/data_driven_estimators.md`](docs/data_driven_estimators.md).
+
+---
+
+## Repository layout
+
+- `src/lrdbench/` — distributable Python library, CLI, and packaged suite configs (`configs/suites/`, `configs/contracts/`).
+- `tests/`, `examples/`, `notebooks/`, `docs/` — test suite, runnable scripts, Jupyter tutorials, and MkDocs sources.
+- `paper/` — JOSS software manuscript sources (`paper/paper.md`, `paper/paper.bib`, reproducible figures).
+- `benchmark_experiment/` — archived confirmation study evidence and audit exports (retained in Git; excluded from PyPI wheels and source distributions).
+
+---
+
+## Community, support, and code of conduct
+
+Contributions, third-party estimator proposals, and bug reports are welcome. See
+[`CONTRIBUTING.md`](CONTRIBUTING.md), follow the
+[`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and open questions or issues on the
+[GitHub issue tracker](https://github.com/dave2k77/lrdbench/issues).
+
+---
+
+## Citation
+
+If you use `lrdbench` in academic work, cite [`CITATION.cff`](CITATION.cff) or the Zenodo concept
+DOI [`10.5281/zenodo.20937726`](https://doi.org/10.5281/zenodo.20937726), and review
+[`docs/citation.md`](docs/citation.md) for metadata to report alongside published benchmarks.

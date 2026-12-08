@@ -159,6 +159,7 @@ include = [
   "/CITATION.cff",
   "/RESEARCH_USAGE.md",
   "/CONTRIBUTING.md",
+  "/CODE_OF_CONDUCT.md",
   "/SPECIFICATION.md",
   "/lrdbench_repo_schema.txt",
   "/mkdocs.yml",
