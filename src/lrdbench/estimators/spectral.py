@@ -173,6 +173,7 @@ class GPHEstimator(BaseEstimator):
                     valid=False,
                     failure_reason="insufficient_signal_for_gph",
                     estimator_version=self.VERSION,
+                    point_runtime_seconds=dt,
                 )
             n = int(record.values.size)
             m_eff = min(max(2, int(n**0.5)) if m_arg is None else int(m_arg), n // 2 - 1)
@@ -222,6 +223,7 @@ class GPHEstimator(BaseEstimator):
                 },
                 warnings=warnings_t,
                 bootstrap_cis=cis,
+                point_runtime_seconds=dt,
             )
         except Exception as exc:  # noqa: BLE001
             dt = time.perf_counter() - t0
@@ -546,6 +548,86 @@ class ModifiedLocalWhittleEstimator(BaseEstimator):
         """Return the bound :class:`EstimatorSpec`."""
         return self._spec
 
+    def _fit_asymptotic(
+        self,
+        record: SeriesRecord,
+        *,
+        params: Mapping[str, Any],
+    ) -> EstimateResult:
+        t0 = time.perf_counter()
+        estimand = self._spec.target_estimand
+        levels_raw = params.get("ci_levels")
+        ci_levels = tuple(float(x) for x in levels_raw) if levels_raw is not None else (0.95,)
+        try:
+            x = np.asarray(record.values, dtype=float)
+            n = int(x.size)
+            m_arg = _resolve_spectral_m(n, params)
+            est = _as_target_estimand(_modified_local_whittle_d(x, m=m_arg), estimand)
+            dt = time.perf_counter() - t0
+            if est is None or not np.isfinite(est):
+                return EstimateResult(
+                    record_id=record.record_id,
+                    estimator_name=self._spec.name,
+                    point=None,
+                    runtime_seconds=dt,
+                    valid=False,
+                    failure_reason="insufficient_signal_for_mlw",
+                    estimator_version=self.VERSION,
+                    point_runtime_seconds=dt,
+                )
+            m_eff = min(max(8, int(n**0.55)) if m_arg is None else int(m_arg), n // 3)
+            se_d = 1.0 / (2.0 * math.sqrt(float(m_eff)))
+            se = (2.0 * se_d) if estimand == "spectral_exponent_beta" else se_d
+            dist = NormalDist()
+            cis = tuple(
+                (
+                    alpha,
+                    float(est - dist.inv_cdf(0.5 + 0.5 * alpha) * se),
+                    float(est + dist.inv_cdf(0.5 + 0.5 * alpha) * se),
+                )
+                for alpha in sorted({float(a) for a in ci_levels})
+                if 0.0 < alpha < 1.0
+            )
+            ci_low = ci_high = None
+            for a, lo, hi in cis:
+                if abs(a - 0.95) < 1e-9:
+                    ci_low, ci_high = lo, hi
+                    break
+            res = EstimateResult(
+                record_id=record.record_id,
+                estimator_name=self._spec.name,
+                point=float(est),
+                ci_low=ci_low,
+                ci_high=ci_high,
+                stderr=float(se),
+                runtime_seconds=dt,
+                valid=True,
+                estimator_version=self.VERSION,
+                diagnostics={
+                    "ci_method": "asymptotic_normal",
+                    "asymptotic_se": float(se),
+                    "n_bootstrap": 0,
+                    "ci_available_levels": tuple(a for a, _, _ in cis),
+                    "ci_unavailable_reason": None if cis else "no_valid_levels",
+                    "m": m_arg,
+                    "m_eff": int(m_eff),
+                },
+                bootstrap_cis=cis,
+                point_runtime_seconds=dt,
+            )
+            return _bounded_memory_diagnostics(res, estimand, "ordinary_local_whittle")
+        except Exception as exc:  # noqa: BLE001
+            dt = time.perf_counter() - t0
+            return EstimateResult(
+                record_id=record.record_id,
+                estimator_name=self._spec.name,
+                point=None,
+                runtime_seconds=dt,
+                valid=False,
+                failure_reason=f"exception:{type(exc).__name__}:{exc}",
+                estimator_version=self.VERSION,
+            )
+
     def fit(self, record: SeriesRecord) -> EstimateResult:
         """Fit Robinson-type profile local Whittle estimator to ``record``.
 
@@ -553,9 +635,13 @@ class ModifiedLocalWhittleEstimator(BaseEstimator):
             record: Input time-series record.
 
         Returns:
-            Populated :class:`EstimateResult` including native-``d`` diagnostics.
+            Populated :class:`EstimateResult` including native-``d`` diagnostics
+            and bootstrap or asymptotic normal CIs.
         """
         params = dict(self._spec.parameter_schema)
+        ci_method = str(params.get("ci_method", "percentile")).lower()
+        if ci_method == "asymptotic":
+            return self._fit_asymptotic(record, params=params)
         estimand = self._spec.target_estimand
 
         def stat(z: np.ndarray) -> float | None:

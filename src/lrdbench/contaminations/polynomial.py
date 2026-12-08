@@ -45,7 +45,8 @@ class PolynomialTrendContamination(BaseContamination):
 
         Args:
             record: Clean input :class:`SeriesRecord`.
-            params: Operator parameters (integer ``order >= 1`` and finite ``strength``).
+            params: Operator parameters (integer ``order >= 1``, finite ``strength``,
+                and optional ``basis`` in ``{'cumulative', 'pure', 'legendre'}``).
             seed: Unused RNG seed recorded for provenance uniformity.
             manifest_id: Manifest identifier for provenance tracking.
             new_record_id: Identifier assigned to the contaminated record.
@@ -54,7 +55,8 @@ class PolynomialTrendContamination(BaseContamination):
             Contaminated :class:`SeriesRecord`.
 
         Raises:
-            ValueError: If ``order`` is invalid/boolean or ``strength`` is non-finite.
+            ValueError: If ``order`` is invalid/boolean, ``strength`` is non-finite,
+                or ``basis`` is unrecognised.
         """
         _ = seed
         x = np.asarray(record.values, dtype=float)
@@ -68,10 +70,19 @@ class PolynomialTrendContamination(BaseContamination):
         strength = float(params["strength"])
         if not np.isfinite(strength):
             raise ValueError("polynomial_trend strength must be finite")
+        basis = str(params.get("basis", "cumulative")).lower()
         t = np.linspace(-1.0, 1.0, n, dtype=float)
-        trend = np.zeros_like(t, dtype=float)
-        for k in range(1, order + 1):
-            trend = trend + t**k
+        if basis == "cumulative":
+            trend = np.zeros_like(t, dtype=float)
+            for k in range(1, order + 1):
+                trend = trend + t**k
+        elif basis == "pure":
+            trend = t**order
+        elif basis == "legendre":
+            coeffs = [0.0] * order + [1.0]
+            trend = np.asarray(np.polynomial.legendre.legval(t, coeffs), dtype=float)
+        else:
+            raise ValueError(f"unknown polynomial_trend basis: {basis!r}")
         trend = trend - float(np.mean(trend))
         scale = float(np.std(x)) + 1e-12
         x2 = x + strength * scale * (trend / (float(np.std(trend)) + 1e-12))

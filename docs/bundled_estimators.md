@@ -113,7 +113,18 @@ automatically calibrated probabilities or hypothesis tests; they are outside the
 | `ScaleCrossoverDiscriminator` | Large-scale DFA slope used as an experimental persistence score; finite-sample behavior depends on scale support and the underlying timescales. |
 | `ICModelSelectDiscriminator` | Whittle-BIC model comparison of ARFIMA(0,d,0) against short-memory AR(`p`, default `[0, 1, 2]`); favours LRD when the fractional model wins. |
 
+## Bundled Generators and Contaminations
+
+The default registries provide 9 synthetic signal generators (`fGn`, `fBm`, `ARFIMA`, `ARFIMA1d0`,
+`AR1`, `MRW`, `fOU`, `multi_timescale`, `NonstationaryLRD`), 7 contamination operators
+(`polynomial_trend`, `outliers`, `level_shift`, `constant_offset`, `step_change`,
+`heavy_tail_noise`, `compound`), and 5 preprocessing/correction operators (`rolling_zscore`,
+`polynomial_detrend`, `oracle_gain`, `oracle_drift`, `oracle_state_zscore`).
+
 ## Interpretation Notes
+
+`ModifiedLocalWhittle` and `WaveletAbryVeitch` also support `ci_method: "asymptotic"` (in addition
+to `GPH`) alongside block-bootstrap intervals; see the [parameter glossary](parameter_glossary.md).
 
 Do not mix `hurst_scaling_proxy` and `long_memory_parameter` results in a single accuracy ranking
 unless the benchmark protocol explicitly justifies the comparison. For publication-facing analysis,

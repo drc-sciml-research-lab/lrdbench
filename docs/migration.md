@@ -3,6 +3,20 @@
 This page records public-surface changes that matter when reproducing or comparing benchmark
 outputs across public releases.
 
+## 2.2.0
+
+Release `2.2.0` is an additive minor update on top of `2.1.0` (canonical seed policy `3` and
+public output contract `1.2.0` remain unchanged).
+
+- **New generators:** `AR1` (`AR1Generator`) and `ARFIMA1d0` (`ARFIMA1d0Generator`) are registered
+  in the default generator registry (`method: davies_harte` or `cholesky` for `ARFIMA1d0`).
+- **Contamination additions:** `compound` (`CompoundContamination`) applies ordered primitive
+  contaminations while keeping original clean-parent linkage; `polynomial_trend` accepts an
+  optional `basis` parameter (`"cumulative"`, `"pure"`, `"legendre"`).
+- **Parametric fGn bootstrap & asymptotic CIs:** adds `lrdbench.fgn_bootstrap` for $O(n^2)$
+  Durbin–Levinson unknown-mean fGn MLE resampling, and adds `ci_method: "asymptotic"` support to
+  `ModifiedLocalWhittle` and `WaveletAbryVeitch` alongside `GPHEstimator.point_runtime_seconds`.
+
 ## 2.1.0
 
 Release `2.1.0` combines canonical seed policy 3, exact generator simulation defaults,

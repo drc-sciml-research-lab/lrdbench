@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 import math
+import time
+from collections.abc import Mapping
 from dataclasses import replace
+from statistics import NormalDist
+from typing import Any
 
 import numpy as np
 import pywt
@@ -160,21 +164,14 @@ def _wavelet_whittle_h(
     return est
 
 
-def _abry_veitch_hurst(
+def _abry_veitch_hurst_and_se(
     x: np.ndarray,
     *,
     wavelet: str,
     j_drop_high: int,
     j_drop_low: int,
-) -> float | None:
-    """Exact Abry & Veitch (1998) wavelet estimator with interior DWT and chi2 WLS.
-
-    Uses boundary-free ``mode="valid"`` Mallat interior pyramid (preserving all
-    vanishing moments of ``wavelet`` against polynomial trends), uncentered mean
-    detail energy ``mu_j = mean(d_{j,k}^2)``, Gaussian chi2 digamma bias
-    correction ``g_j = psi(n_j/2)/ln(2) - log2(n_j/2)``, and inverse-variance
-    trigamma weights ``w_j = ln(2)^2 / psi_1(n_j/2)``.
-    """
+) -> tuple[float, float, int] | None:
+    """Compute Abry & Veitch (1998) Hurst estimate and Veitch & Abry (1999) WLS SE."""
     arr = np.asarray(x, dtype=float)
     if arr.ndim != 1 or arr.size < 128 or not np.isfinite(arr).all():
         return None
@@ -217,15 +214,49 @@ def _abry_veitch_hurst(
         return None
     j_vec = np.asarray(j_keep, dtype=float)
     y_vec = np.asarray(y_keep, dtype=float)
-    w_vec = np.asarray(w_keep, dtype=float)
-    w_vec = w_vec / float(np.sum(w_vec))
-    jm = float(np.sum(w_vec * j_vec))
-    ym = float(np.sum(w_vec * y_vec))
-    denom = float(np.sum(w_vec * (j_vec - jm) ** 2))
-    if denom < 1e-20:
+    w_raw = np.asarray(w_keep, dtype=float)
+    w_sum = float(np.sum(w_raw))
+    if w_sum <= 0.0 or not np.isfinite(w_sum):
         return None
-    slope = float(np.sum(w_vec * (j_vec - jm) * (y_vec - ym)) / denom)
-    return _hurst_from_log2_slope(slope)
+    w_norm = w_raw / w_sum
+    jm = float(np.sum(w_norm * j_vec))
+    ym = float(np.sum(w_norm * y_vec))
+    denom_norm = float(np.sum(w_norm * (j_vec - jm) ** 2))
+    if denom_norm < 1e-20:
+        return None
+    slope = float(np.sum(w_norm * (j_vec - jm) * (y_vec - ym)) / denom_norm)
+    h = _hurst_from_log2_slope(slope)
+    if h is None:
+        return None
+    # Veitch & Abry (1999) asymptotic variance uses unnormalized Fisher weights w_raw.
+    denom_raw = float(np.sum(w_raw * (j_vec - jm) ** 2))
+    if denom_raw < 1e-20:
+        return None
+    se_h = 0.5 * math.sqrt(1.0 / denom_raw)
+    if not np.isfinite(se_h):
+        return None
+    return float(h), float(se_h), int(j_vec.size)
+
+
+def _abry_veitch_hurst(
+    x: np.ndarray,
+    *,
+    wavelet: str,
+    j_drop_high: int,
+    j_drop_low: int,
+) -> float | None:
+    """Exact Abry & Veitch (1998) wavelet estimator with interior DWT and chi2 WLS.
+
+    Uses boundary-free ``mode="valid"`` Mallat interior pyramid (preserving all
+    vanishing moments of ``wavelet`` against polynomial trends), uncentered mean
+    detail energy ``mu_j = mean(d_{j,k}^2)``, Gaussian chi2 digamma bias
+    correction ``g_j = psi(n_j/2)/ln(2) - log2(n_j/2)``, and inverse-variance
+    trigamma weights ``w_j = ln(2)^2 / psi_1(n_j/2)``.
+    """
+    out = _abry_veitch_hurst_and_se(
+        x, wavelet=wavelet, j_drop_high=j_drop_high, j_drop_low=j_drop_low
+    )
+    return None if out is None else out[0]
 
 
 def _wavelet_jensen_h(
@@ -284,6 +315,94 @@ class WaveletAbryVeitchEstimator(BaseEstimator):
         """Return the bound :class:`EstimatorSpec`."""
         return self._spec
 
+    def _fit_asymptotic(
+        self,
+        record: SeriesRecord,
+        *,
+        wavelet: str,
+        j_hi: int,
+        j_lo: int,
+        min_n: int,
+        params: Mapping[str, Any],
+    ) -> EstimateResult:
+        t0 = time.perf_counter()
+        levels_raw = params.get("ci_levels")
+        ci_levels = tuple(float(x) for x in levels_raw) if levels_raw is not None else (0.95,)
+        try:
+            out = _abry_veitch_hurst_and_se(
+                record.values, wavelet=wavelet, j_drop_high=j_hi, j_drop_low=j_lo
+            )
+            dt = time.perf_counter() - t0
+            if out is None:
+                return EstimateResult(
+                    record_id=record.record_id,
+                    estimator_name=self._spec.name,
+                    point=None,
+                    runtime_seconds=dt,
+                    valid=False,
+                    failure_reason=f"insufficient_signal_for_wavelet_av:min_n={min_n}",
+                    estimator_version=self.VERSION,
+                    point_runtime_seconds=dt,
+                )
+            h, se_h, n_oct = out
+            dist = NormalDist()
+            cis = tuple(
+                (
+                    alpha,
+                    float(h - dist.inv_cdf(0.5 + 0.5 * alpha) * se_h),
+                    float(h + dist.inv_cdf(0.5 + 0.5 * alpha) * se_h),
+                )
+                for alpha in sorted({float(a) for a in ci_levels})
+                if 0.0 < alpha < 1.0
+            )
+            ci_low = ci_high = None
+            for a, lo, hi in cis:
+                if abs(a - 0.95) < 1e-9:
+                    ci_low, ci_high = lo, hi
+                    break
+            outside = not (0.0 <= h <= 1.0)
+            warnings_t: tuple[str, ...] = (
+                ("estimate_outside_nominal_hurst_range",) if outside else ()
+            )
+            return EstimateResult(
+                record_id=record.record_id,
+                estimator_name=self._spec.name,
+                point=float(h),
+                ci_low=ci_low,
+                ci_high=ci_high,
+                stderr=float(se_h),
+                runtime_seconds=dt,
+                valid=True,
+                estimator_version=self.VERSION,
+                diagnostics={
+                    "ci_method": "asymptotic_normal",
+                    "asymptotic_se": float(se_h),
+                    "n_bootstrap": 0,
+                    "ci_available_levels": tuple(a for a, _, _ in cis),
+                    "ci_unavailable_reason": None if cis else "no_valid_levels",
+                    "n_octaves": int(n_oct),
+                    "wavelet": wavelet,
+                    "j_drop_high": int(j_hi),
+                    "j_drop_low": int(j_lo),
+                    "point_clipped": False,
+                    "outside_nominal_hurst_range": outside,
+                },
+                warnings=warnings_t,
+                bootstrap_cis=cis,
+                point_runtime_seconds=dt,
+            )
+        except Exception as exc:  # noqa: BLE001
+            dt = time.perf_counter() - t0
+            return EstimateResult(
+                record_id=record.record_id,
+                estimator_name=self._spec.name,
+                point=None,
+                runtime_seconds=dt,
+                valid=False,
+                failure_reason=f"exception:{type(exc).__name__}:{exc}",
+                estimator_version=self.VERSION,
+            )
+
     def fit(self, record: SeriesRecord) -> EstimateResult:
         """Estimate Hurst scaling proxy via chi-square bias-corrected WLS across octaves.
 
@@ -291,13 +410,23 @@ class WaveletAbryVeitchEstimator(BaseEstimator):
             record: Input time-series record.
 
         Returns:
-            Populated :class:`EstimateResult`.
+            Populated :class:`EstimateResult` with bootstrap or asymptotic normal CIs.
         """
         params = dict(self._spec.parameter_schema)
         wavelet = str(params.get("wavelet", "db4"))
         j_hi = int(params.get("j_drop_high", 2))
         j_lo = int(params.get("j_drop_low", 0))
         min_n = _wavelet_min_length(wavelet, j_hi, j_lo)
+        ci_method = str(params.get("ci_method", "percentile")).lower()
+        if ci_method == "asymptotic":
+            return self._fit_asymptotic(
+                record,
+                wavelet=wavelet,
+                j_hi=j_hi,
+                j_lo=j_lo,
+                min_n=min_n,
+                params=params,
+            )
 
         def stat(z: np.ndarray) -> float | None:
             return _abry_veitch_hurst(z, wavelet=wavelet, j_drop_high=j_hi, j_drop_low=j_lo)

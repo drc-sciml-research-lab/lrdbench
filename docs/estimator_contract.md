@@ -48,7 +48,7 @@ Example plugin module (`my_estimator_plugin.py`):
 from lrdbench.interfaces import BaseEstimator
 from lrdbench.schema import EstimateResult, EstimatorSpec, SeriesRecord
 
-__version__ = "2.1.0"
+__version__ = "2.2.0"
 
 def _build_my_estimator(spec: EstimatorSpec) -> BaseEstimator:
     class MyEstimator(BaseEstimator):
@@ -62,7 +62,7 @@ def _build_my_estimator(spec: EstimatorSpec) -> BaseEstimator:
                 estimator_name=spec.name,
                 point=0.7,
                 valid=True,
-                estimator_version="2.1.0",
+                estimator_version="2.2.0",
             )
     return MyEstimator()
 

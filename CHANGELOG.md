@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+## 2.2.0 — 2026-12-08
+
+This additive minor release adds exact `AR1` and `ARFIMA1d0` generators, sequential `compound`
+contamination, optional polynomial basis selection, exact Durbin–Levinson unknown-mean fGn
+parametric bootstrap utilities, asymptotic normal confidence intervals for
+`ModifiedLocalWhittle` and `WaveletAbryVeitch`, and repository community/JOSS readiness updates.
+The public output contract (`1.2.0`) and canonical seed policy (`3`) are unchanged.
+
+### Generators, contaminations & uncertainty
+- Add `AR1Generator` (`AR1`) and `ARFIMA1d0Generator` (`ARFIMA1d0`) to the default generator
+  registry, backed by `simulate_ar1`, `arfima_1_d_0_autocovariance`, `simulate_arfima_one_d_zero`,
+  and `sample_fgn_batch` in `lrdbench.generators._signal`.
+- Add `CompoundContamination` (`compound`) for sequential multi-step contamination preserving
+  original clean-parent provenance linkage, and add `basis` (`"cumulative"`, `"pure"`,
+  `"legendre"`) to `PolynomialTrendContamination`.
+- Add `lrdbench.fgn_bootstrap` (`profiled_fgn_unknown_mean_nll`, `fit_unknown_mean_fgn`,
+  `sample_fitted_fgn`) implementing $O(n^2)$ Durbin–Levinson profiled unknown-mean Gaussian fGn MLE
+  and parametric bootstrap resampling.
+- Add `ci_method: "asymptotic"` support to `ModifiedLocalWhittleEstimator` (`_fit_asymptotic`) and
+  `WaveletAbryVeitchEstimator` (`_abry_veitch_hurst_and_se`, `_fit_asymptotic`), and record
+  `point_runtime_seconds` on `GPHEstimator`.
+
+### Community, CI & packaging hygiene
+- Add `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1), `.mailmap`, standard GitHub issue
+  templates (`bug_report.md`, `question_or_feature.md`), `mypy src` and Python 3.11/3.12 matrix
+  checks in `.github/workflows/tests.yml`, and the JOSS manuscript + `draft-pdf.yml` workflow.
+- Isolate `disk_check` inside the `portable_rehearsal_runtime` unit-test fixture so rehearsal tests
+  pass on low-disk CI/reviewer machines without altering the production confirmation guard.
+- Remove unused `.codex` and `package-lock.json` root placeholders.
+
 ## 2.1.0 — 2026-12-06
 
 This minor release combines canonical seed policy 3, exact generator simulation defaults,

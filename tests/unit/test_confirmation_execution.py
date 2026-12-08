@@ -30,6 +30,16 @@ def portable_rehearsal_runtime(monkeypatch):
         }
 
     monkeypatch.setattr(engine, "runtime_lock", runtime_lock)
+    monkeypatch.setattr(
+        engine,
+        "disk_check",
+        lambda output, *, initial=False: {
+            "free_bytes": engine.EXECUTION["initial_required_free_bytes"],
+            "required_bytes": engine.EXECUTION[
+                "initial_required_free_bytes" if initial else "minimum_free_bytes"
+            ],
+        },
+    )
 
 
 @pytest.fixture
@@ -426,3 +436,15 @@ def test_real_interval_chunk_loads_all_attempts_and_model_boundary_flags(
     assert data["available"].shape == (2, 16)
     assert data["model_available"].all() and data["available"].all()
     assert data["points"].shape == (2, 24, 21)
+
+
+def test_disk_check_rejects_insufficient_space(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(
+        engine.shutil,
+        "disk_usage",
+        lambda path: SimpleNamespace(total=1024 * 1024, used=1024 * 1024 - 1024, free=1024),
+    )
+    with pytest.raises(ValueError, match="Disk capacity check failed"):
+        engine.disk_check(tmp_path, initial=True)

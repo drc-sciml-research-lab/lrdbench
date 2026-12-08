@@ -23,7 +23,7 @@ Applies to: RS, DFA, DMA, AbsoluteMoment, Variance, VarianceResidual.
 |-----------|------|---------|-------------|
 | `n_bootstrap` | int | 200 if `supports_ci`, else 0 | Number of bootstrap replicates for confidence intervals. Set to 0 to skip bootstrap CIs. |
 | `bootstrap_block_len` | int | `max(4, n//10)` | Block length in samples for the circular block bootstrap. |
-| `ci_method` | str | `"percentile"` | `"percentile"`, `"basic"`, or (`GPH` only) `"asymptotic"`. |
+| `ci_method` | str | `"percentile"` | `"percentile"`, `"basic"`, or (`GPH`, `ModifiedLocalWhittle`, `WaveletAbryVeitch`) `"asymptotic"`. |
 | `ci_levels` | list[float] | `[0.95]` | Nominal coverage levels for confidence intervals. |
 | `min_scale` | int | varies | Minimum block size or scale (in samples) for RS, DFA, DMA, and aggregation estimators. RS defaults to 8. |
 | `max_scale` | int | varies | Maximum block size or scale (in samples). RS defaults to `n//2`; DFA/DMA/VarianceResidual default to `n//4`; `Variance` and `AbsoluteMoment` default to `max(min_scale*4, n//10)` (capped at `n//2`, matching Taqqu et al. 1995 block counts). |
@@ -46,6 +46,7 @@ band, not an exact time-domain likelihood or the exact fGn spectrum.
 |-----------|------|---------|-------------|
 | `n_bootstrap` | int | 200 | Number of bootstrap replicates for CIs. |
 | `bootstrap_block_len` | int | `max(4, n//10)` | Block length for the circular block bootstrap. |
+| `ci_method` | str | `"percentile"` | `"percentile"`, `"basic"`, or (`GPH`, `ModifiedLocalWhittle`) `"asymptotic"`. |
 | `ci_levels` | list[float] | `[0.95]` | Nominal coverage levels. |
 | `m` | int | varies | Number of low-frequency Fourier frequencies used. GPH and Periodogram default to `n^0.5`; WhittleMLE defaults to `n//8`; ModifiedLocalWhittle defaults to `n^0.55`. |
 | `taper` | str | `"none"` | GPH/Periodogram taper. `"none"` uses the raw periodogram; `"cosine"` uses a Hann window. WhittleMLE and ModifiedLocalWhittle do not consume this parameter. |
@@ -99,6 +100,7 @@ Applies to: WaveletOLS, WaveletAbryVeitch, WaveletBardet, WaveletJensen, Wavelet
 |-----------|------|---------|-------------|
 | `n_bootstrap` | int | 200 | Number of bootstrap replicates for CIs. |
 | `bootstrap_block_len` | int | `max(4, n//10)` | Block length for the circular block bootstrap. |
+| `ci_method` | str | `"percentile"` | `"percentile"`, `"basic"`, or (`WaveletAbryVeitch` only) `"asymptotic"`. |
 | `ci_levels` | list[float] | `[0.95]` | Nominal coverage levels. |
 | `wavelet` | str | `"db4"` | Wavelet family passed to `pywt.wavedec`. |
 | `j_drop_high` | int | AbryVeitch: 2; OLS/Bardet/Whittle: 1 | Number of finest (highest-frequency) levels removed. |
@@ -166,8 +168,12 @@ All target `lrd_class` and emit a `[0, 1]` score.
 
 - `fGn` / `fBm` `method`: `"davies_harte"` (default $O(n \log n)$ exact stationary Gaussian / summed-fGn sampling) or `"cholesky"` ($O(n^3)$ exact Toeplitz Cholesky).
 - `ARFIMA` `method`: `"davies_harte"` (default $O(n \log n)$ exact stationary Gaussian sampling), `"cholesky"` ($O(n^3)$ exact), or `"truncated_ma"` (legacy finite-MA approximation). Supports only `p = 0, q = 0`.
+- `ARFIMA1d0` `method`: `"davies_harte"` (default) or `"cholesky"` using exact Sowell (1992) / Doornik–Ooms (2003) stationary `ARFIMA(1, d, 0)` autocovariances with innovation standard deviation `sigma` and autoregressive `phi` in `(-1, 1)`.
+- `AR1`: exact stationary Gaussian `AR(1)` short-memory null (`|phi| < 1`, marginal std `sigma`, declaring `H = 0.5`, `lrd_class = 0`, and `timescale_tau = -1 / ln(phi)` when `phi > 0`).
 - `fOU` `method`: `"exact_continuous"` (default, Cheridito, Kawaguchi & Maejima 2003 exact stationary Gaussian covariance) or `"euler"`/`"discrete"` (discrete AR(1)-filtered fGn without post-burnin sample demeaning). Large-scale covariance decays algebraically ($\sim k^{2H-2}$ for $H \neq 0.5$), causing a scale-dependent crossover around $\tau = 1/(\theta \, dt)$.
 - `heavy_tail_noise` `normalization` & `center`: `"realized_std"` (default, preserving realized noise-to-signal scale) or `"theoretical_std"` (requiring `df > 2`, normalizing by $\sqrt{\mathrm{df}/(\mathrm{df}-2)}$); optional `center: true` subtracts the sample noise mean before scaling.
+- `polynomial_trend` `basis`: `"cumulative"` (default, $\sum_{k=1}^{\text{order}} t^k$), `"pure"` ($t^{\text{order}}$), or `"legendre"` ($P_{\text{order}}(t)$).
+- `compound`: sequential application of ordered `steps` (`[{"name": ..., "params": ...}, ...]`) preserving original clean-parent linkage and full sequential transformation history.
 
 ## Execution block
 

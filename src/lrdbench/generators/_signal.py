@@ -9,7 +9,7 @@ import numpy as np
 from numpy.linalg import cholesky
 from numpy.polynomial.legendre import leggauss
 from scipy.signal import fftconvolve, lfilter
-from scipy.special import gammaln
+from scipy.special import gammaln, hyp2f1
 
 GAUSSIAN_COVARIANCE_JITTER = 1e-10
 
@@ -135,6 +135,60 @@ def simulate_fgn(
     z = rng.standard_normal(n)
     x = chol @ z
     return float(sigma) * x
+
+
+def sample_fgn_batch(
+    n: int,
+    hurst: float,
+    draws: int,
+    rng: np.random.Generator,
+    *,
+    sigma: float = 1.0,
+) -> np.ndarray:
+    """Draw a batch of independent stationary fGn series via circulant embedding.
+
+    Precomputes circulant FFT eigenvalues once for the requested length ``n`` and
+    samples ``draws`` realisations in one vectorised ``irfft`` pass (falling back
+    to a single Cholesky factor if a non-PD circulant eigenvalue occurs).
+
+    Args:
+        n: Output length per draw (``n >= 2``).
+        hurst: Hurst exponent in ``(0, 1)``.
+        draws: Number of independent realisations (``draws >= 1``).
+        rng: NumPy random generator instance.
+        sigma: Marginal increment standard deviation (> 0).
+
+    Returns:
+        2-D ``float64`` array of shape ``(draws, n)``.
+
+    Raises:
+        ValueError: If parameters are out of domain.
+    """
+    _validate_gaussian_parameters(n, sigma)
+    if draws < 1:
+        raise ValueError("draws must be at least 1")
+    g_ext = fgn_autocovariance(hurst, n + 1)
+    circulant_row = np.concatenate((g_ext[:-1], g_ext[-1:0:-1]))
+    eigenvalues = np.fft.rfft(circulant_row).real
+    tol = -1e-11 * max(float(g_ext[0]), 1.0)
+    sigma_f = float(sigma)
+    if float(np.min(eigenvalues)) >= tol:
+        eigenvalues = np.maximum(eigenvalues, 0.0)
+        m = 2 * n
+        spectrum = np.empty((draws, n + 1), dtype=np.complex128)
+        spectrum[:, 0] = np.sqrt(eigenvalues[0] * m) * rng.standard_normal(draws)
+        spectrum[:, n] = np.sqrt(eigenvalues[n] * m) * rng.standard_normal(draws)
+        if n > 1:
+            zr = rng.standard_normal((draws, n - 1))
+            zi = rng.standard_normal((draws, n - 1))
+            spectrum[:, 1:n] = np.sqrt(0.5 * eigenvalues[1:n] * m)[None, :] * (zr + 1j * zi)
+        series = np.fft.irfft(spectrum, n=m, axis=1)[:, :n]
+        return np.asarray(sigma_f * series, dtype=np.float64)
+    lags = np.abs(np.arange(n)[:, None] - np.arange(n)[None, :])
+    cov = g_ext[:n][lags] + np.eye(n) * GAUSSIAN_COVARIANCE_JITTER
+    factor = cholesky(cov)
+    z = rng.standard_normal((n, draws))
+    return np.asarray(sigma_f * (factor @ z).T, dtype=np.float64)
 
 
 def simulate_fbm(
@@ -298,6 +352,136 @@ def arfima_autocovariance(d: float, n: int) -> np.ndarray:
     for k in range(1, n):
         covariance[k] = covariance[k - 1] * (k - 1 + d) / (k - d)
     return covariance
+
+
+def simulate_ar1(
+    n: int,
+    phi: float,
+    rng: np.random.Generator,
+    *,
+    sigma: float = 1.0,
+) -> np.ndarray:
+    """Simulate an exact stationary Gaussian AR(1) series without burn-in bias.
+
+    Draws ``x[0] ~ N(0, sigma^2)`` and advances ``x[t] = phi * x[t-1] + eps[t]``
+    with innovation standard deviation ``sigma * sqrt(1 - phi^2)``.
+
+    Args:
+        n: Output series length (``n >= 2``).
+        phi: Autoregressive lag-1 coefficient strictly inside ``(-1, 1)``.
+        rng: NumPy random generator instance.
+        sigma: Marginal stationary standard deviation (> 0).
+
+    Returns:
+        1-D ``float64`` stationary AR(1) array of length ``n``.
+
+    Raises:
+        ValueError: If ``n < 2``, ``sigma <= 0``, or ``|phi| >= 1``.
+    """
+    _validate_gaussian_parameters(n, sigma)
+    phi_f = float(phi)
+    if not math.isfinite(phi_f) or not (-1.0 < phi_f < 1.0):
+        raise ValueError("AR(1) parameter phi must be finite and satisfy |phi| < 1")
+    sigma_f = float(sigma)
+    z = rng.standard_normal(n)
+    if phi_f == 0.0:
+        return np.asarray(sigma_f * z, dtype=np.float64)
+    innov_std = sigma_f * math.sqrt(1.0 - phi_f * phi_f)
+    eps = innov_std * z
+    eps[0] = sigma_f * z[0]
+    x = lfilter([1.0], [1.0, -phi_f], eps)
+    return np.asarray(x, dtype=np.float64)
+
+
+def arfima_1_d_0_autocovariance(d: float, phi: float, n: int) -> np.ndarray:
+    """Exact stationary ARFIMA(1, d, 0) autocovariance for unit innovation variance.
+
+    Implements Sowell (1992) closed-form boundary evaluation via ``hyp2f1`` at
+    ``k = n - 1`` coupled with Doornik & Ooms (2003) exact forward and backward
+    scalar recurrences solving ``(1 - phi B)(1 - phi F) gamma_X(h) = gamma_0(h)``.
+
+    Args:
+        d: Fractional integration order in ``(-0.5, 0.5)``.
+        phi: Autoregressive coefficient strictly inside ``(-1, 1)``.
+        n: Number of lags to compute (``n >= 1``).
+
+    Returns:
+        1-D ``float64`` stationary autocovariance array of length ``n``.
+
+    Raises:
+        ValueError: If parameters lie outside the causal stationary domain or ``n < 1``.
+    """
+    d_f = float(d)
+    phi_f = float(phi)
+    if (
+        not math.isfinite(d_f)
+        or not (-0.5 < d_f < 0.5)
+        or not math.isfinite(phi_f)
+        or not (-1.0 < phi_f < 1.0)
+        or n < 1
+    ):
+        raise ValueError("require -0.5 < d < 0.5, -1.0 < phi < 1.0, and n >= 1")
+    g0 = arfima_autocovariance(d_f, n)
+    if phi_f == 0.0:
+        return g0
+    k_last = n - 1
+    a = np.empty(n, dtype=np.float64)
+    a[k_last] = g0[k_last] * float(hyp2f1(1.0, d_f + k_last, 1.0 - d_f + k_last, phi_f))
+    for h in range(k_last - 1, -1, -1):
+        a[h] = g0[h] + phi_f * a[h + 1]
+    b = np.empty(n, dtype=np.float64)
+    b[0] = a[0]
+    for h in range(1, n):
+        b[h] = g0[h] + phi_f * b[h - 1]
+    return np.asarray((a + b - g0) / (1.0 - phi_f * phi_f), dtype=np.float64)
+
+
+def simulate_arfima_one_d_zero(
+    n: int,
+    d: float,
+    phi: float,
+    rng: np.random.Generator,
+    *,
+    sigma: float = 1.0,
+    method: str = "davies_harte",
+) -> np.ndarray:
+    """Simulate exact stationary Gaussian ARFIMA(1, d, 0) series.
+
+    Args:
+        n: Output series length (``n >= 2``).
+        d: Fractional integration order in ``(-0.5, 0.5)``.
+        phi: Autoregressive lag-1 parameter in ``(-1, 1)``.
+        rng: NumPy random generator instance.
+        sigma: Innovation standard deviation (> 0).
+        method: Simulation scheme (``'davies_harte'`` or ``'cholesky'``).
+
+    Returns:
+        1-D ``float64`` ARFIMA(1, d, 0) array of length ``n``.
+
+    Raises:
+        ValueError: If parameters lie outside the stationary domain or ``method`` is unknown.
+    """
+    _validate_gaussian_parameters(n, sigma)
+    d_f = float(d)
+    phi_f = float(phi)
+    if not math.isfinite(d_f) or not (-0.5 < d_f < 0.5):
+        raise ValueError("d must lie in (-0.5, 0.5) for stationary ARFIMA(1,d,0)")
+    if not math.isfinite(phi_f) or not (-1.0 < phi_f < 1.0):
+        raise ValueError("phi must lie in (-1.0, 1.0) for stationary ARFIMA(1,d,0)")
+    if method == "davies_harte":
+        g_ext = arfima_1_d_0_autocovariance(d_f, phi_f, n + 1)
+        sample = _davies_harte_from_autocovariance(g_ext, rng)
+        if sample is not None:
+            return np.asarray(float(sigma) * sample, dtype=np.float64)
+        g = g_ext[:n]
+        lags = np.abs(np.arange(n)[:, None] - np.arange(n)[None, :])
+        cov = g[lags] + np.eye(n) * GAUSSIAN_COVARIANCE_JITTER
+        return np.asarray(float(sigma) * (cholesky(cov) @ rng.standard_normal(n)), dtype=np.float64)
+    if method != "cholesky":
+        raise ValueError("ARFIMA(1,d,0) method must be davies_harte or cholesky")
+    g = arfima_1_d_0_autocovariance(d_f, phi_f, n)
+    lags = np.abs(np.arange(n)[:, None] - np.arange(n)[None, :])
+    return np.asarray(float(sigma) * (cholesky(g[lags]) @ rng.standard_normal(n)), dtype=np.float64)
 
 
 def simulate_mrw(

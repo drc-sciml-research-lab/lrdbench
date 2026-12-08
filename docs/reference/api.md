@@ -104,6 +104,12 @@ classification metric family (`roc_auc`, `balanced_accuracy`, `true_positive_rat
 ::: lrdbench.defaults.build_default_contamination_registry
 ::: lrdbench.defaults.build_default_preprocessing_registry
 
+## Generators and contaminations (2.2 additions)
+
+::: lrdbench.generators.ar1.AR1Generator
+::: lrdbench.generators.arfima1d0.ARFIMA1d0Generator
+::: lrdbench.contaminations.compound.CompoundContamination
+
 ## Schema dataclasses
 
 ::: lrdbench.schema.BenchmarkManifest
@@ -139,6 +145,12 @@ classification metric family (`roc_auc`, `balanced_accuracy`, `true_positive_rat
 ::: lrdbench.bootstrap.circular_block_resample
 ::: lrdbench.bootstrap.bootstrap_statistic_distribution
 ::: lrdbench.bootstrap.symmetric_percentile_cis
+
+## Parametric fGn MLE & bootstrap utilities
+
+::: lrdbench.fgn_bootstrap.profiled_fgn_unknown_mean_nll
+::: lrdbench.fgn_bootstrap.fit_unknown_mean_fgn
+::: lrdbench.fgn_bootstrap.sample_fitted_fgn
 
 ## Plugin discovery
 

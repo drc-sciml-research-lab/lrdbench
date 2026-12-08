@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from lrdbench.contaminations import (
+    CompoundContamination,
     ConstantOffsetContamination,
     HeavyTailNoiseContamination,
     LevelShiftContamination,
@@ -46,7 +47,9 @@ from lrdbench.estimators.wavelet import (
     WaveletOLSEstimator,
     WaveletWhittleEstimator,
 )
+from lrdbench.generators.ar1 import AR1Generator
 from lrdbench.generators.arfima import ARFIMAGenerator
+from lrdbench.generators.arfima1d0 import ARFIMA1d0Generator
 from lrdbench.generators.fbm import FBMGenerator
 from lrdbench.generators.fgn import FGNGenerator
 from lrdbench.generators.fou import FOUGenerator
@@ -78,6 +81,8 @@ def build_default_generator_registry() -> GeneratorRegistry:
     reg.register("fGn", FGNGenerator())
     reg.register("fBm", FBMGenerator())
     reg.register("ARFIMA", ARFIMAGenerator())
+    reg.register("ARFIMA1d0", ARFIMA1d0Generator())
+    reg.register("AR1", AR1Generator())
     reg.register("MRW", MRWGenerator())
     reg.register("fOU", FOUGenerator())
     reg.register("multi_timescale", MultiTimescaleGenerator())
@@ -98,6 +103,7 @@ def build_default_contamination_registry() -> ContaminationRegistry:
     reg.register("constant_offset", ConstantOffsetContamination())
     reg.register("step_change", StepChangeContamination())
     reg.register("heavy_tail_noise", HeavyTailNoiseContamination())
+    reg.register("compound", CompoundContamination())
     return reg
 
 

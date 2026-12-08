@@ -177,9 +177,11 @@ produced them.
 
 ## Release Stability
 
-Package version `2.1.0` builds on the `2.0.0` September benchmark repairs with canonical
-seed policy 3, exact generator simulation defaults, mathematical and ML remediations, portable
-JSON estimate caching, and output contract `1.2.0`; see [migration notes](migration.md). The
+Package version `2.2.0` extends the `2.1.0` foundation (canonical seed policy 3, exact generator
+simulation defaults, mathematical and ML remediations, portable JSON estimate caching, and output
+contract `1.2.0`) with exact `AR1` and `ARFIMA1d0` generators, sequential `compound`
+contamination, `lrdbench.fgn_bootstrap`, and asymptotic normal confidence intervals on
+`ModifiedLocalWhittle` and `WaveletAbryVeitch`; see [migration notes](migration.md). The
 output-contract version is independent of the package version and is included directly from its
 tracked source in the [output specification](output_contract.md).
 
