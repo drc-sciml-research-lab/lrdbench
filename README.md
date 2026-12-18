@@ -10,7 +10,7 @@
 
 **A reproducible benchmark framework for evaluating long-range dependence estimators on canonical, contaminated, and observational time series.**
 
-**Project site:** [dave2k77.github.io/lrdbench](https://dave2k77.github.io/lrdbench/) (GitHub Pages).
+**Project site:** [davianrchin.com/lrdbench](https://davianrchin.com/lrdbench/) (GitHub Pages).
 
 **Versioned documentation:** [lrdbench.readthedocs.io](https://lrdbench.readthedocs.io/) (Read the Docs).
 
