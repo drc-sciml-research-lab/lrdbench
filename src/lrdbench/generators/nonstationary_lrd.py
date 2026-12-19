@@ -75,7 +75,7 @@ def _randomwalk_gain(
     step_scale: float,
 ) -> np.ndarray:
     log_gain = np.cumsum(float(step_scale) * rng.standard_normal(n))
-    return np.exp(float(amplitude) * _standardize(log_gain))
+    return np.asarray(np.exp(float(amplitude) * _standardize(log_gain)), dtype=float)
 
 
 def _burst_envelope(
@@ -96,7 +96,7 @@ def _burst_envelope(
         envelope = envelope[start : start + n]
     if float(np.max(envelope)) > 0.0:
         envelope = envelope / float(np.max(envelope))
-    return 1.0 + float(amplitude) * envelope
+    return np.asarray(1.0 + float(amplitude) * envelope, dtype=float)
 
 
 def _smooth_drift(n: int, amplitude: float, period: int | None = None) -> np.ndarray:

@@ -53,7 +53,7 @@ def _finite_mask(values: np.ndarray, time_axis: np.ndarray | None) -> np.ndarray
     mask = np.isfinite(values)
     if time_axis is not None:
         mask = mask & np.isfinite(time_axis)
-    return mask
+    return np.asarray(mask, dtype=bool)
 
 
 def _interior_missing_count(mask: np.ndarray) -> int:

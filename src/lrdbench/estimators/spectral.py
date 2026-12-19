@@ -67,7 +67,7 @@ def _apply_taper(x: np.ndarray, taper: str | None) -> np.ndarray:
     if taper == "cosine":
         n = x.size
         w = 0.5 * (1.0 - np.cos(2.0 * np.pi * np.arange(n) / (n - 1)))
-        return x * w
+        return np.asarray(x * w, dtype=float)
     raise ValueError(f"unsupported taper: {taper!r}")
 
 
@@ -286,7 +286,7 @@ class GPHEstimator(BaseEstimator):
 
 def _arfima_spectrum_shape(lam: np.ndarray, d: float) -> np.ndarray:
     h = np.abs(2.0 * np.sin(lam / 2.0)) ** (-2.0 * d)
-    return np.maximum(h, 1e-12)
+    return np.asarray(np.maximum(h, 1e-12), dtype=float)
 
 
 def _whittle_profile_negloglik(d: float, lam: np.ndarray, i_per: np.ndarray) -> float:

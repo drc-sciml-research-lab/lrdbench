@@ -41,7 +41,7 @@ def standardize(x: np.ndarray, eps: float = 1e-12) -> np.ndarray:
         Standardised float array.
     """
     arr = np.asarray(x, dtype=float)
-    return (arr - float(np.mean(arr))) / (float(np.std(arr)) + eps)
+    return np.asarray((arr - float(np.mean(arr))) / (float(np.std(arr)) + eps), dtype=float)
 
 
 def build_preprocessed_series(

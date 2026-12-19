@@ -524,7 +524,7 @@ def simulate_mrw(
 
     base = simulate_fgn(n, hurst, rng, sigma=1.0)
     if lambda2 == 0.0:
-        return float(sigma) * base
+        return np.asarray(float(sigma) * base, dtype=float)
 
     kernel = 1.0 / np.sqrt(np.arange(1, scale_len + 1, dtype=float))
     kernel = kernel / float(np.sqrt(np.sum(kernel * kernel)))
