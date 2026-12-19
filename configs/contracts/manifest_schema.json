@@ -1,6 +1,6 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://github.com/dave2k77/lrdbench/manifest_schema.json",
+  "$id": "https://github.com/drc-sciml-research-lab/lrdbench/manifest_schema.json",
   "title": "lrdbench Benchmark Manifest",
   "description": "Machine-readable schema for lrdbench benchmark manifests.",
   "type": "object",

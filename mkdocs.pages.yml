@@ -1,4 +1,4 @@
 INHERIT: mkdocs.yml
 
 # Keep Read the Docs and GitHub Pages canonical URLs correct for each host.
-site_url: https://davianrchin.com/lrdbench/
+site_url: https://drc-sciml-research-lab.github.io/lrdbench/

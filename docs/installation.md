@@ -32,7 +32,7 @@ mkdocs serve
 The site configuration is `mkdocs.yml` at the repository root. **Read the Docs** builds it using
 `.readthedocs.yaml` at [lrdbench.readthedocs.io](https://lrdbench.readthedocs.io/).
 **GitHub Pages** builds it with `mkdocs.pages.yml` at
-[davianrchin.com/lrdbench](https://davianrchin.com/lrdbench/).
+[drc-sciml-research-lab.github.io/lrdbench](https://drc-sciml-research-lab.github.io/lrdbench/).
 
 ## Optional extras
 

@@ -34,7 +34,7 @@ reports, or populate caches. The same capability is available programmatically t
 `BenchmarkRunner.preview()`.
 
 A machine-readable JSON Schema for the manifest format is available at
-[`configs/contracts/manifest_schema.json`](https://github.com/dave2k77/lrdbench/blob/main/configs/contracts/manifest_schema.json).
+[`configs/contracts/manifest_schema.json`](https://github.com/drc-sciml-research-lab/lrdbench/blob/main/configs/contracts/manifest_schema.json).
 
 Bundled estimator names and target estimands are documented in
 [Bundled estimators](bundled_estimators.md). The default registry includes temporal aggregation

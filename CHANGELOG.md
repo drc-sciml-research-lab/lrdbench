@@ -130,7 +130,7 @@ See [migration notes](https://lrdbench.readthedocs.io/en/latest/migration/) for 
 - Align architecture, preprocessing/training order and persistence boundaries with the public
   runner, and distinguish its exports from the frozen confirmation archive. Embed the tracked
   output contract in the guide and expand the source-generated API reference.
-- Add the [confirmation guide](https://github.com/dave2k77/lrdbench/blob/main/docs/confirmation_benchmark.md), refresh the current handoff,
+- Add the [confirmation guide](https://github.com/drc-sciml-research-lab/lrdbench/blob/main/docs/confirmation_benchmark.md), refresh the current handoff,
   migration and paper workflow, and distinguish historical logs from active instructions.
 - Correct leaderboard tie semantics and interval-calibration status. Clarify published-source
   availability versus raw-archive deposition and the release status of these changes.

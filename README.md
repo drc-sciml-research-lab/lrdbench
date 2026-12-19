@@ -3,14 +3,14 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.20937726.svg)](https://doi.org/10.5281/zenodo.20937726)
 [![PyPI](https://img.shields.io/pypi/v/lrdbench.svg)](https://pypi.org/project/lrdbench/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Tests](https://github.com/dave2k77/lrdbench/actions/workflows/tests.yml/badge.svg)](https://github.com/dave2k77/lrdbench/actions/workflows/tests.yml)
-[![Docs](https://github.com/dave2k77/lrdbench/actions/workflows/docs.yml/badge.svg)](https://github.com/dave2k77/lrdbench/actions/workflows/docs.yml)
-[![Package](https://github.com/dave2k77/lrdbench/actions/workflows/package.yml/badge.svg)](https://github.com/dave2k77/lrdbench/actions/workflows/package.yml)
+[![Tests](https://github.com/drc-sciml-research-lab/lrdbench/actions/workflows/tests.yml/badge.svg)](https://github.com/drc-sciml-research-lab/lrdbench/actions/workflows/tests.yml)
+[![Docs](https://github.com/drc-sciml-research-lab/lrdbench/actions/workflows/docs.yml/badge.svg)](https://github.com/drc-sciml-research-lab/lrdbench/actions/workflows/docs.yml)
+[![Package](https://github.com/drc-sciml-research-lab/lrdbench/actions/workflows/package.yml/badge.svg)](https://github.com/drc-sciml-research-lab/lrdbench/actions/workflows/package.yml)
 [![Documentation](https://readthedocs.org/projects/lrdbench/badge/?version=latest)](https://lrdbench.readthedocs.io/)
 
 **A reproducible benchmark framework for evaluating long-range dependence estimators on canonical, contaminated, and observational time series.**
 
-**Project site:** [davianrchin.com/lrdbench](https://davianrchin.com/lrdbench/) (GitHub Pages).
+**Project site:** [drc-sciml-research-lab.github.io/lrdbench](https://drc-sciml-research-lab.github.io/lrdbench/) (GitHub Pages).
 
 **Versioned documentation:** [lrdbench.readthedocs.io](https://lrdbench.readthedocs.io/) (Read the Docs).
 
@@ -24,7 +24,7 @@ Durbin–Levinson unknown-mean fGn MLE utilities, and `ci_method: "asymptotic"` 
 `ModifiedLocalWhittle` and `WaveletAbryVeitch`, building on `2.1.0` (canonical seed policy 3, exact
 generator simulation defaults, portable JSON estimate caching v4, and output contract `1.2.0`). The
 repository also retains the audited confirmation results and rebuilt manuscript sources merged in
-[PR #3](https://github.com/dave2k77/lrdbench/pull/3) (`2.0.0`). Review the
+[PR #3](https://github.com/drc-sciml-research-lab/lrdbench/pull/3) (`2.0.0`). Review the
 [migration notes](docs/migration.md) before comparing results with earlier releases (`2.0.0` or
 `1.2.1`). Start with the [audited confirmation guide](docs/confirmation_benchmark.md) for the
 current experiment, reproduction paths and publication status. The full raw results archive still
@@ -256,7 +256,7 @@ interpreted relative to that synthetic training distribution. See
 Contributions, third-party estimator proposals, and bug reports are welcome. See
 [`CONTRIBUTING.md`](CONTRIBUTING.md), follow the
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and open questions or issues on the
-[GitHub issue tracker](https://github.com/dave2k77/lrdbench/issues).
+[GitHub issue tracker](https://github.com/drc-sciml-research-lab/lrdbench/issues).
 
 ---
 
