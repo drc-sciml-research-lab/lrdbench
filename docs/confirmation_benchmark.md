@@ -1,7 +1,7 @@
 # Audited confirmation benchmark
 
 Status reviewed on 9 September 2026 against merge commit
-[`40d10f5`](https://github.com/dave2k77/lrdbench/commit/40d10f56e9a3c4099f11ecc1d7e9b388a8b84993).
+[`40d10f5`](https://github.com/drc-sciml-research-lab/lrdbench/commit/40d10f56e9a3c4099f11ecc1d7e9b388a8b84993).
 
 The classical-estimator confirmation experiment, independent results audit and manuscript
 rebuild are complete. This page is the entry point for that experiment. The older
@@ -36,19 +36,19 @@ Mean removal eliminates constant-offset sensitivity in the geometric estimators 
 not remove internal-step sensitivity. Fitted-fGn intervals improve coverage in persistent
 fGn examples while failing on strongly persistent AR(1) controls. Availability of every
 interval therefore does not establish calibration. Read the
-[findings and claim ledger](https://github.com/dave2k77/lrdbench/blob/main/benchmark_experiment/remediation/confirmation-results.md)
+[findings and claim ledger](https://github.com/drc-sciml-research-lab/lrdbench/blob/main/benchmark_experiment/remediation/confirmation-results.md)
 for numerical comparisons and their uncertainty.
 
 ## Evidence and provenance
 
 | Purpose | Authoritative source |
 | --- | --- |
-| Frozen design, settings and accounting | [Protocol and design lock](https://github.com/dave2k77/lrdbench/tree/main/benchmark_experiment/remediation/protocol-v1) |
-| Producer revision | [`9c02d04`](https://github.com/dave2k77/lrdbench/commit/9c02d04) |
-| Results audit revision | [`b3d0648`](https://github.com/dave2k77/lrdbench/commit/b3d0648) |
-| Full summary exports and audit evidence | [Audit results](https://github.com/dave2k77/lrdbench/tree/main/benchmark_experiment/remediation/confirmation_audit/results) |
-| Manuscript source revision | [`a2f4ee2`](https://github.com/dave2k77/lrdbench/commit/a2f4ee2) |
-| Prose, equations, figures, tables and verification | [Manuscript package](https://github.com/dave2k77/lrdbench/tree/main/benchmark_experiment/manuscript_v3) |
+| Frozen design, settings and accounting | [Protocol and design lock](https://github.com/drc-sciml-research-lab/lrdbench/tree/main/benchmark_experiment/remediation/protocol-v1) |
+| Producer revision | [`9c02d04`](https://github.com/drc-sciml-research-lab/lrdbench/commit/9c02d04) |
+| Results audit revision | [`b3d0648`](https://github.com/drc-sciml-research-lab/lrdbench/commit/b3d0648) |
+| Full summary exports and audit evidence | [Audit results](https://github.com/drc-sciml-research-lab/lrdbench/tree/main/benchmark_experiment/remediation/confirmation_audit/results) |
+| Manuscript source revision | [`a2f4ee2`](https://github.com/drc-sciml-research-lab/lrdbench/commit/a2f4ee2) |
+| Prose, equations, figures, tables and verification | [Manuscript package](https://github.com/drc-sciml-research-lab/lrdbench/tree/main/benchmark_experiment/manuscript_v3) |
 
 Run identity:
 `43d0a7f75c8afab6d32ab6fd1f2ff8db49cca59e36971e2b74404173f4cbfcf2`.
@@ -75,7 +75,7 @@ NumPy, pandas and Matplotlib; use the recorded scientific environment for reprod
 The document environment needs python-docx, lxml and pypdf. Native equation XML is included;
 Microsoft Office was only needed by the optional equation-regeneration utility,
 now retained in the local Windows migration archive rather than the active checkout.
-See the [package README](https://github.com/dave2k77/lrdbench/blob/main/benchmark_experiment/manuscript_v3/README.md)
+See the [package README](https://github.com/drc-sciml-research-lab/lrdbench/blob/main/benchmark_experiment/manuscript_v3/README.md)
 for the original build environment and rendering procedure. Check every rendered page
 after changing prose, tables, figures or layout. The resolved `manuscript.md` still contains
 placement commands and is a typesetting source, not a standalone reading edition.
@@ -93,12 +93,12 @@ separate cases exercise the production environment guard. A passing CI rehearsal
 not authorize a new production run or replace validation of the frozen runtime.
 
 The full audit requires the preserved raw production directory as well as the frozen
-runtime. Follow the [audit reproduction instructions](https://github.com/dave2k77/lrdbench/blob/main/benchmark_experiment/remediation/confirmation_audit/reproduce.md)
+runtime. Follow the [audit reproduction instructions](https://github.com/drc-sciml-research-lab/lrdbench/blob/main/benchmark_experiment/remediation/confirmation_audit/reproduce.md)
 and use a fresh output directory to retain earlier evidence.
 
 ## Release and publication status
 
-These sources were merged into `main` in [PR #3](https://github.com/dave2k77/lrdbench/pull/3).
+These sources were merged into `main` in [PR #3](https://github.com/drc-sciml-research-lab/lrdbench/pull/3).
 Package release `2.0.0` includes the repaired implementations; `1.2.1` predates them.
 Installing the package does not install the research archive or recreate the frozen
 confirmation runtime. Use the producer revision and archive described above to reproduce

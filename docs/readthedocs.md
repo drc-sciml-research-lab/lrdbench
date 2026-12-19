@@ -4,7 +4,7 @@ Read the Docs builds the MkDocs site from `.readthedocs.yaml`, installs the pack
 `docs` extra, and uses `mkdocs.yml`. The hosted site is
 [lrdbench.readthedocs.io](https://lrdbench.readthedocs.io/).
 GitHub Pages builds the same content with `mkdocs.pages.yml` and publishes it at
-[davianrchin.com/lrdbench](https://davianrchin.com/lrdbench/).
+[drc-sciml-research-lab.github.io/lrdbench](https://drc-sciml-research-lab.github.io/lrdbench/).
 An open documentation PR does not by itself update the hosted default version; check the deployed
 page after merge and a successful Read the Docs build.
 

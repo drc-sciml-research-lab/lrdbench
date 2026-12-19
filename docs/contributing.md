@@ -77,5 +77,5 @@ run the default `python -m pytest` after installing the `test` extra.
 ## Getting help
 
 If you are unsure whether a change fits the project scope, open a
-[GitHub issue](https://github.com/dave2k77/lrdbench/issues) first. For common errors during
+[GitHub issue](https://github.com/drc-sciml-research-lab/lrdbench/issues) first. For common errors during
 development, see [FAQ](faq.md).

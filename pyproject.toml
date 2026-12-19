@@ -48,10 +48,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/dave2k77/lrdbench"
+Homepage = "https://github.com/drc-sciml-research-lab/lrdbench"
 Documentation = "https://lrdbench.readthedocs.io/"
-Repository = "https://github.com/dave2k77/lrdbench"
-Issues = "https://github.com/dave2k77/lrdbench/issues"
+Repository = "https://github.com/drc-sciml-research-lab/lrdbench"
+Issues = "https://github.com/drc-sciml-research-lab/lrdbench/issues"
 
 [project.optional-dependencies]
 reports = [

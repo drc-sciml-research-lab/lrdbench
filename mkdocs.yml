@@ -2,7 +2,7 @@
 site_name: lrdbench
 site_description: Reproducible benchmarking for long-range dependence estimators
 site_url: https://lrdbench.readthedocs.io/
-repo_url: https://github.com/dave2k77/lrdbench
+repo_url: https://github.com/drc-sciml-research-lab/lrdbench
 repo_name: GitHub
 edit_uri: edit/main/docs/
 

@@ -8,7 +8,7 @@
         <a class="md-button md-button--primary" href="tutorials/quickstart/">Run a first benchmark</a>
         <a class="md-button" href="benchmark_protocol/">Explore the protocol</a>
       </div>
-      <p class="lrd-hero-meta">Version 2.2.0 · <a href="https://github.com/dave2k77/lrdbench">View source on GitHub</a></p>
+      <p class="lrd-hero-meta">Version 2.2.0 · <a href="https://github.com/drc-sciml-research-lab/lrdbench">View source on GitHub</a></p>
     </div>
     <div class="lrd-hero-visual" aria-label="Benchmark workflow: source series, estimator, and mode-specific evaluation">
       <div class="lrd-visual-head"><span class="lrd-status-dot"></span> A benchmark run, made inspectable</div>

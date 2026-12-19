@@ -132,4 +132,4 @@ reviewers must still check that the prose matches the behavior and evidence.
 
 ## Getting help
 
-If you are unsure whether a change fits the project scope, open a [GitHub issue](https://github.com/dave2k77/lrdbench/issues) first. For common errors during development, see [`docs/faq.md`](docs/faq.md).
+If you are unsure whether a change fits the project scope, open a [GitHub issue](https://github.com/drc-sciml-research-lab/lrdbench/issues) first. For common errors during development, see [`docs/faq.md`](docs/faq.md).
